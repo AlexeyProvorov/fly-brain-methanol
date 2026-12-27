@@ -115,22 +115,20 @@ figure img{width:auto;max-width:100%;height:auto;max-height:640px}
 #pa{pointer-events:none}.pt,.pc,#legend{pointer-events:none}.pw canvas{cursor:grab}#stage{user-select:none;-webkit-user-select:none}
 #stageWrap.float{position:fixed;z-index:60;margin:0;filter:drop-shadow(0 14px 34px rgba(0,0,0,.85))}
 #stageWrap.float #stage{max-width:none;margin:0;resize:both;min-width:300px;min-height:200px;max-height:none;border:1px solid #3a4a68;border-radius:12px}
-@media(min-width:900px) and (max-width:1099px){#stage{max-width:none}}
-/* laptop: the window sits on the left, smaller; text on the right */
-@media(min-width:1100px){
- .wrap{max-width:1400px;padding:0 32px}
- header.top,.hero,.plan{max-width:1000px;margin-left:auto;margin-right:auto}
- .layout{display:grid;grid-template-columns:clamp(420px,31vw,500px) minmax(0,860px);gap:44px;justify-content:center;align-items:start}
- .layout:has(#stageWrap.float){grid-template-columns:minmax(0,860px)}
- .layout:has(#stageWrap.float) .steps{grid-column:1}
- #stageWrap{grid-column:1;grid-row:1;position:sticky;top:18px;margin:0;align-self:start}
- #stage{height:auto;aspect-ratio:4/3.15;max-height:calc(100svh - 36px);max-width:none;margin:0;border-radius:10px;border:1px solid var(--line)}
- #stage.dual{aspect-ratio:1/1.12}
- #stage.arena,#stage.fin{aspect-ratio:1/0.95}
- .steps{grid-column:2;grid-row:1;padding-top:0}
+header.top p{max-width:none}
+/* laptop/desktop: text column stays centred where it always was; only the simulation window sits to its left */
+@media(min-width:1280px){
+ .wrap{max-width:min(900px,calc(100vw - 520px))}
+ .layout{position:relative}
+ #stageWrap{position:sticky;top:18px;height:0;margin:0;z-index:10}
+ #stage{position:absolute;top:0;right:calc(100% + 26px);width:clamp(220px,calc((100vw - min(900px,calc(100vw - 520px)))/2 - 40px),480px);height:auto;aspect-ratio:1/1.12;max-height:calc(100svh - 36px);max-width:none;margin:0;resize:both;min-width:200px;min-height:160px;border-radius:10px;border:1px solid var(--line)}
+ #stage.dual{aspect-ratio:1/1.55}
+ #stage.arena,#stage.fin{aspect-ratio:1/1.2}
+ #stageWrap.float{position:fixed;height:auto}
+ #stageWrap.float #stage{position:relative;right:auto;top:auto;aspect-ratio:auto}
  .step{margin-bottom:20svh}
 }
-</style></head><body>
+@media(min-width:900px) and (max-width:1279px){#stage{max-width:none}}</style></head><body>
 <div id="err"></div>
 <div class="wrap">
 <header class="top">
@@ -628,7 +626,7 @@ function fill(v,k,t){var r=RUNS[k],n=r.n,tt=r.t,lo=0,hi=tt.length;while(lo<hi){v
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+$)/g,',')}
 function orn(keys){var a=new Float32Array(NS);keys.forEach(function(k){DATA.act[k].forEach(function(n){a[n]=3})});return a}
 var SCEN={A:'ATTRACTION INPUT · 33 Or42b/Or59b ORNs',C:'AVERSION INPUT · 33 Or42a ORNs',B:'BOTH · 66 ORNs'};
-function fitZoom(box){var w=box.clientWidth,h=box.clientHeight;if(h<8)return 1;var ar=w/h;return Math.max(0.3,Math.min(1,2.3/ar,ar/2.1))}
+function fitZoom(box){var w=box.clientWidth,h=box.clientHeight;if(h<8)return 1;var ar=w/h;return Math.max(0.15,Math.min(1,2.3/ar,ar/2.1))}
 function legend(el){[1,2,3,4,5].forEach(function(i){var d=document.createElement('span');d.innerHTML='<i style="background:rgb('+COL[i].join(',')+')"></i>'+['','ORNs','PNs','AL local','lateral horn','Kenyon cells'][i];el.appendChild(d)})}
 legend($('legend'));legend($('hlg'));
 var BARS=[[1,'ORNs (input)'],[3,'AL local neurons'],[2,'projection neurons'],[4,'lateral horn LNs'],[5,'Kenyon cells'],[6,'descending neurons']];
@@ -859,7 +857,7 @@ function first(run,c){var p=RUNS[run].percls[c];for(var i=0;i<p.length;i++)if(p[
 R.forEach(function(r){var tr=document.createElement('tr');var a=first('A',r[0]),c=first('C',r[0]);tr.innerHTML='<td>'+r[1]+'</td><td>'+(a===null?'—':a+' ms')+'</td><td>'+(c===null?'—':c+' ms')+'</td>';t.appendChild(tr)})})();
 
 var STEPS=[].slice.call(document.querySelectorAll('.step')),cur=null,tick=false;
-function pickStep(){tick=false;var sb=$('stageWrap').getBoundingClientRect(),line=($('stageWrap').classList.contains('float')||window.matchMedia('(min-width:1100px)').matches)?window.innerHeight*0.42:sb.bottom+(window.innerHeight-sb.bottom)*0.35;var best=null,bd=1e9;
+function pickStep(){tick=false;var sb=$('stageWrap').getBoundingClientRect(),line=($('stageWrap').classList.contains('float')||window.matchMedia('(min-width:1280px)').matches)?window.innerHeight*0.42:sb.bottom+(window.innerHeight-sb.bottom)*0.35;var best=null,bd=1e9;
  STEPS.forEach(function(s){var r=s.getBoundingClientRect(),d=(r.top<line&&r.bottom>line)?0:Math.min(Math.abs(r.top-line),Math.abs(r.bottom-line));if(d<bd){bd=d;best=s}});
  if(($('stageWrap').classList.contains('float')?document.querySelector('.layout').getBoundingClientRect().top:sb.top)>window.innerHeight*0.5)best=null;
  if(best&&best!==cur){if(cur)cur.classList.remove('on');cur=best;cur.classList.add('on');applyStep(cur)}}
